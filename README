@@ -1,0 +1,187 @@
+# Trabajo Práctico: Despliegue de Aplicación en Amazon EKS
+
+## Integrantes
+Lamas Milagros
+
+---
+
+## Objetivo
+
+Migrar una aplicación desarrollada localmente hacia un entorno cloud utilizando Amazon EKS (Elastic Kubernetes Service), desplegando los componentes frontend y backend de forma independiente y permitiendo la comunicación entre ambos mediante Kubernetes.
+
+---
+
+## Tecnologías Utilizadas
+
+* Docker
+* Kubernetes
+* Amazon EKS
+* Amazon ECR
+* AWS CLI
+* eksctl
+* kubectl
+* Node.js
+* Nginx
+
+---
+
+## Arquitectura de la Solución
+
+La aplicación está compuesta por dos componentes:
+
+### Frontend
+
+Aplicación web estática desarrollada en HTML y servida mediante Nginx.
+
+### Backend
+
+API desarrollada con Node.js y Express que implementa un endpoint de autenticación.
+
+### Infraestructura
+
+* Cluster Kubernetes ejecutándose en Amazon EKS.
+* Imágenes Docker almacenadas en Amazon ECR.
+* Deployments para frontend y backend.
+* Services para exponer los componentes.
+* Load Balancer de AWS para acceso externo.
+
+---
+
+## Proceso Realizado
+
+### 1. Creación de la cuenta AWS
+
+Se creó una cuenta en AWS y se configuró un usuario IAM con permisos administrativos para operar sobre los servicios necesarios.
+
+### 2. Configuración de herramientas
+
+Se instalaron y configuraron:
+
+* AWS CLI
+* kubectl
+* eksctl
+* Docker Desktop
+
+Posteriormente se configuraron las credenciales mediante:
+
+```bash
+aws configure
+```
+
+### 3. Creación de repositorios ECR
+
+Se crearon dos repositorios:
+
+* backend
+* frontend
+
+Estos repositorios fueron utilizados para almacenar las imágenes Docker de la aplicación.
+
+### 4. Construcción y publicación de imágenes
+
+Se construyeron las imágenes Docker del frontend y backend.
+
+Posteriormente fueron etiquetadas y publicadas en Amazon ECR.
+
+### 5. Creación del clúster EKS
+
+Se creó un clúster Kubernetes utilizando eksctl:
+
+```bash
+eksctl create cluster --name tp-cluster --region us-east-1 --nodes 2 --node-type t3.medium
+```
+
+Una vez finalizada la creación se verificó el estado de los nodos mediante:
+
+```bash
+kubectl get nodes
+```
+
+### 6. Despliegue de la aplicación
+
+Se crearon los recursos Kubernetes:
+
+* backend-deployment.yaml
+* backend-service.yaml
+* frontend-deployment.yaml
+* frontend-service.yaml
+
+Posteriormente se aplicaron con:
+
+```bash
+kubectl apply -f k8s/
+```
+
+### 7. Exposición de servicios
+
+El frontend fue expuesto mediante un Service de tipo LoadBalancer.
+
+El backend también fue expuesto mediante un Service de tipo LoadBalancer para permitir la comunicación desde el frontend desplegado.
+
+### 8. Configuración de comunicación
+
+Se modificó el frontend para consumir la URL pública generada para el backend en AWS.
+
+De esta forma el formulario de login pudo comunicarse correctamente con la API.
+
+### 9. Validación
+
+Se verificó:
+
+* Correcto despliegue de Pods.
+* Correcto funcionamiento de Services.
+* Acceso externo a la aplicación.
+* Funcionamiento exitoso del login.
+
+---
+
+## Evidencias
+
+### Cluster funcionando
+
+Captura de:
+
+```bash
+kubectl get nodes
+```
+
+### Pods desplegados
+
+Captura de:
+
+```bash
+kubectl get pods
+```
+
+### Services creados
+
+Captura de:
+
+```bash
+kubectl get svc
+```
+
+### Aplicación funcionando
+
+Captura del navegador mostrando:
+
+* Pantalla de Login.
+* Resultado "Login correcto".
+
+---
+
+## URL de Acceso
+
+Frontend:
+
+http://adf3fcaf29f2a4cb8a7b74a8c3d830ae-377290249.us-east-1.elb.amazonaws.com
+
+Backend:
+
+http://a19c8aa4c56e7470ca599b872627d7f4-299062087.us-east-1.elb.amazonaws.com:3000
+
+---
+
+## Conclusión
+
+Se logró migrar exitosamente una aplicación desarrollada localmente hacia Amazon EKS. Se utilizaron contenedores Docker, almacenamiento de imágenes en Amazon ECR y recursos Kubernetes para desplegar y administrar los componentes frontend y backend. Finalmente se validó el funcionamiento completo de la aplicación mediante el acceso web y la autenticación de usuarios.
